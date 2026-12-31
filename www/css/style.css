@@ -17,7 +17,7 @@ button { cursor: pointer; touch-action: manipulation; user-select: none; -webkit
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 #screen {
-  height: 100dvh; display: flex; flex-direction: column; gap: 8px;
+  height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 8px;
   padding: max(var(--st), 8px) max(var(--sr), 8px) max(var(--sb), 8px) max(var(--sl), 8px);
 }
 #screen.minus { box-shadow: inset 0 0 0 4px #ff5b5b; }
@@ -40,7 +40,8 @@ input::-webkit-inner-spin-button { display: none; }
 
 .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; }
 .count {
-  container-type: inline-size; /* 文字をボタンの幅にも合わせる（cqi） */
+  /* ボタンの幅。文字をはみ出させないために使う（iPhone 6s の iOS 15 では cqi が使えないので計算する） */
+  --w: calc((100vw - max(var(--sl), 8px) - max(var(--sr), 8px) + 8px) / var(--cols, 4) - 8px);
   position: relative; min-width: 0; min-height: 0; padding: 4px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   border: 0; border-radius: 18px; background: linear-gradient(180deg, var(--c1), var(--c2));
@@ -53,8 +54,8 @@ input::-webkit-inner-spin-button { display: none; }
 .k-creg { --c1: #8b5cf6; --c2: #5b2dc4; }
 .k-grape { --c1: #7ac943; --c2: #3f8a1a; }
 .k-cherry { --c1: #f2609b; --c2: #c2245f; }
-.label { font-size: min(15cqi, clamp(14px, 5dvh, 22px)); font-weight: 800; text-shadow: 0 1px 0 rgb(0 0 0 / 30%); white-space: nowrap; }
-.count strong { font-size: min(50cqi, clamp(40px, 20dvh, 96px)); line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 rgb(0 0 0 / 30%); }
+.label { font-size: min(var(--w) * .15, clamp(14px, 5dvh, 22px)); font-weight: 800; text-shadow: 0 1px 0 rgb(0 0 0 / 30%); white-space: nowrap; }
+.count strong { font-size: min(var(--w) * .5, clamp(40px, 20dvh, 96px)); line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 rgb(0 0 0 / 30%); }
 .prob { font-size: clamp(13px, 4.4dvh, 18px); font-weight: 700; background: rgb(0 0 0 / 25%); border-radius: 99px; padding: 1px 12px; font-variant-numeric: tabular-nums; }
 .minus .count::after { content: "−1"; position: absolute; top: 8px; right: 8px; font-size: 14px; font-weight: 800; background: #fff; color: #c00; border-radius: 99px; padding: 0 8px; }
 .bump strong { animation: bump .18s ease-out; }
@@ -74,7 +75,7 @@ dialog {
 }
 dialog::backdrop { background: rgb(0 0 0 / 65%); }
 dialog.full {
-  width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; background: #0f1115;
+  width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border-radius: 0; background: #0f1115;
   padding: max(var(--st), 8px) max(var(--sr), 12px) max(var(--sb), 12px) max(var(--sl), 12px);
 }
 dialog header { position: sticky; top: calc(-1 * max(var(--st), 8px)); z-index: 1; display: flex; align-items: center; gap: 8px; padding: 8px 0; background: #0f1115; }
@@ -121,8 +122,9 @@ dialog .danger { background: #c92a2a; }
   .stats { grid-column: 1 / -1; }
   .grid { grid-template-columns: 1fr 1fr; }
   .grid.odd .count:first-child { grid-column: 1 / -1; }
-  .label { font-size: min(15cqi, clamp(14px, 2.4dvh, 20px)); }
-  .count strong { font-size: min(50cqi, clamp(40px, 9dvh, 88px)); }
+  .count { --w: calc(50vw - 12px); }
+  .label { font-size: min(var(--w) * .15, clamp(14px, 2.4dvh, 20px)); }
+  .count strong { font-size: min(var(--w) * .5, clamp(40px, 9dvh, 88px)); }
   .prob { font-size: clamp(12px, 2dvh, 16px); }
   .tools { grid-template-columns: repeat(4, 1fr); }
   .tools .judge { grid-column: 1 / -1; grid-row: 1; }

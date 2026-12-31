@@ -13,12 +13,13 @@
 ## 横画面
 
 - Android アプリ（APK）は横に固定。ホーム画面に追加したウェブ版も、対応している Android では横で開く
+- iPhone は iOS 15.4 以降で動く（iPhone 6s は iOS 15 の最新版に更新して使う）。iOS 16.4 より前は画面を消さない機能がないので、打つ間は設定 → 画面表示と明るさ → 自動ロックを「なし」にする
 - iPhone のウェブ版は向きを固定できないので、画面の向きのロックを解除してスマホを横にする
 
 ## 入れ方
 
 - **Android**：[Releases](https://github.com/gangidenset/koyaku-counter/releases/latest) の `koyaku-counter.apk` をダウンロードして開く
-- **ウェブ版**：https://gangidenset.github.io/koyaku-counter/ （リポジトリを Public にして、Settings → Pages → Source を「GitHub Actions」にすると公開される。Private の間は公開しない）
+- **ウェブ版**：https://gangidenset.github.io/koyaku-counter/ （main に push すると更新される）
 
 ## 開発
 
