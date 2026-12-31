@@ -54,8 +54,8 @@ input::-webkit-inner-spin-button { display: none; }
 .k-creg { --c1: #8b5cf6; --c2: #5b2dc4; }
 .k-grape { --c1: #7ac943; --c2: #3f8a1a; }
 .k-cherry { --c1: #f2609b; --c2: #c2245f; }
-.label { font-size: min(var(--w) * .15, clamp(14px, 5dvh, 22px)); font-weight: 800; text-shadow: 0 1px 0 rgb(0 0 0 / 30%); white-space: nowrap; }
-.count strong { font-size: min(var(--w) * .5, clamp(40px, 20dvh, 96px)); line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 rgb(0 0 0 / 30%); }
+.label { font-size: min(var(--w) * .14, clamp(14px, 5dvh, 22px)); font-weight: 800; text-shadow: 0 1px 0 rgb(0 0 0 / 30%); white-space: nowrap; }
+.count strong { font-size: min(var(--w) * .42, clamp(40px, 20dvh, 96px)); line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 rgb(0 0 0 / 30%); }
 .prob { font-size: clamp(13px, 4.4dvh, 18px); font-weight: 700; background: rgb(0 0 0 / 25%); border-radius: 99px; padding: 1px 12px; font-variant-numeric: tabular-nums; }
 .minus .count::after { content: "−1"; position: absolute; top: 8px; right: 8px; font-size: 14px; font-weight: 800; background: #fff; color: #c00; border-radius: 99px; padding: 0 8px; }
 .bump strong { animation: bump .18s ease-out; }
@@ -123,8 +123,8 @@ dialog .danger { background: #c92a2a; }
   .grid { grid-template-columns: 1fr 1fr; }
   .grid.odd .count:first-child { grid-column: 1 / -1; }
   .count { --w: calc(50vw - 12px); }
-  .label { font-size: min(var(--w) * .15, clamp(14px, 2.4dvh, 20px)); }
-  .count strong { font-size: min(var(--w) * .5, clamp(40px, 9dvh, 88px)); }
+  .label { font-size: min(var(--w) * .14, clamp(14px, 2.4dvh, 20px)); }
+  .count strong { font-size: min(var(--w) * .42, clamp(40px, 9dvh, 88px)); }
   .prob { font-size: clamp(12px, 2dvh, 16px); }
   .tools { grid-template-columns: repeat(4, 1fr); }
   .tools .judge { grid-column: 1 / -1; grid-row: 1; }
