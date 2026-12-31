@@ -1,0 +1,19 @@
+{
+  "name": "小役カウンター",
+  "short_name": "小役カウンター",
+  "description": "開いたらすぐ横画面で数えられて、設定の可能性と続行・ヤメの目安が出る小役カウンター",
+  "lang": "ja",
+  "id": "/koyaku-counter/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "categories": ["utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "koyaku-counter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "開いたらすぐ横画面で数えられる小役カウンター",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "test:all": "npm run lint && npm test && npm run test:e2e",
+    "lint": "eslint www e2e tests server.mjs",
+    "icons": "python scripts/make_icons.py"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.0",
+    "@playwright/test": "1.64.0",
+    "eslint": "9.39.1",
+    "globals": "16.5.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/core": "^8.6.0"
+  }
+}

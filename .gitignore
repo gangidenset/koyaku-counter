@@ -1,0 +1,12 @@
+node_modules/
+.claude/
+*.log
+.DS_Store
+Thumbs.db
+test-results/
+playwright-report/
+android/
+ios/
+*.keystore
+*.jks
+*.p12

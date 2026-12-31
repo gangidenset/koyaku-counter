@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>小役カウンター</title>
+  <meta name="description" content="開いたらすぐ横画面で数えられて、設定の可能性と続行・ヤメの目安が出る小役カウンター">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="color-scheme" content="dark">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="小役カウンター">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="screen">
+    <h1 class="sr-only">小役カウンター</h1>
+    <div class="bar">
+      <label class="box games"><span>G数</span><input id="games" type="number" inputmode="numeric" min="0" step="1" placeholder="0" autocomplete="off" aria-label="G数"></label>
+      <select id="machine" class="box" aria-label="機種"></select>
+      <div class="box stats">
+        <div><span>合算</span><strong data-testid="combined">−</strong></div>
+        <div><span>BIG</span><strong data-testid="big">−</strong></div>
+        <div><span>REG</span><strong data-testid="reg">−</strong></div>
+        <div class="hi"><span>設定4以上</span><strong data-testid="high">−</strong></div>
+      </div>
+    </div>
+    <div id="grid" class="grid"></div>
+    <div class="tools">
+      <button type="button" id="minus" aria-pressed="false">−モード</button>
+      <button type="button" id="undo">1つ戻す</button>
+      <button type="button" id="reset">リセット</button>
+      <button type="button" id="open-settings">設定</button>
+      <button type="button" id="open-judge" class="judge">判定</button>
+    </div>
+  </main>
+
+  <dialog id="judge" class="full" aria-labelledby="judge-title">
+    <header>
+      <h2 id="judge-title">続行・ヤメ判定</h2>
+      <form method="dialog"><button class="primary">数える画面に戻る</button></form>
+    </header>
+    <div class="cols">
+      <div id="result" aria-live="polite"></div>
+      <form id="conditions" novalidate autocomplete="off">
+        <h3>判定の条件</h3>
+        <button type="button" id="open-spec" class="wide"></button>
+        <label class="field"><span>今日の収支（枚・負けはマイナス）</span><input name="today" type="number" step="1" placeholder="例：-1200"></label>
+        <div class="row">
+          <label class="field"><span>1日の負けの上限（枚）</span><input name="lossLimit" type="number" inputmode="numeric" min="0" step="100" placeholder="例：1500"></label>
+          <label class="field"><span>閉店時刻</span><input name="closingTime" type="time"></label>
+        </div>
+        <label class="field"><span>店の状況（設定の入り方の見込み）</span><select name="prior"></select></label>
+        <div class="row">
+          <label class="field"><span>貯メダル（枚）</span><input name="stock" type="number" inputmode="numeric" min="0" placeholder="任意"></label>
+          <label class="field"><span>交換枚数（枚/千円）</span><input name="exchangeRate" type="number" inputmode="decimal" min="1" step="0.1"></label>
+          <label class="field"><span>再プレイ上限（枚/日）</span><input name="replayLimit" type="number" inputmode="numeric" min="0" placeholder="任意"></label>
+          <label class="field"><span>再プレイ手数料（%）</span><input name="replayFee" type="number" inputmode="decimal" min="0" max="100" placeholder="任意"></label>
+        </div>
+        <p class="hint">負けの上限は、打つ前の冷静なときに決めておくのがおすすめです。</p>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="spec" class="full" aria-labelledby="spec-title">
+    <form id="spec-form" novalidate autocomplete="off">
+      <header>
+        <h2 id="spec-title"></h2>
+        <button type="button" id="spec-cancel">閉じる</button>
+        <button class="primary">保存</button>
+      </header>
+      <p class="hint">設定1〜6の値を、カンマ区切りで6つ入れます。確率は分母（1/273.1 なら 273.1）。空欄の項目は推測に使いません。</p>
+      <p id="spec-error" class="error" role="alert"></p>
+      <label class="field"><span>機種名</span><input name="name" type="text" maxlength="40"></label>
+      <div class="row" id="spec-fields"></div>
+      <button type="button" id="spec-delete" class="danger"></button>
+    </form>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog">
+      <h2 id="settings-title">設定</h2>
+      <label class="switch"><input type="checkbox" name="grape"><span>ブドウを数える</span></label>
+      <label class="switch"><input type="checkbox" name="cherry"><span>チェリーを数える</span></label>
+      <label class="switch"><input type="checkbox" name="splitBb"><span>BIG を単独・チェリー重複に分ける</span></label>
+      <label class="switch"><input type="checkbox" name="splitRb"><span>REG を単独・チェリー重複に分ける</span></label>
+      <p class="hint">途中で分けると、それまでの回数は「単独」に入ります。</p>
+      <label class="switch"><input type="checkbox" name="vibrate"><span>タップしたときに振動する</span></label>
+      <button class="primary" value="close">閉じる</button>
+    </form>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="row">
+        <button value="cancel">キャンセル</button>
+        <button class="danger" value="ok" id="confirm-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p>このアプリを使うには JavaScript を有効にしてください。</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
