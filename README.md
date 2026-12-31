@@ -18,7 +18,7 @@
 ## 入れ方
 
 - **Android**：[Releases](https://github.com/gangidenset/koyaku-counter/releases/latest) の `koyaku-counter.apk` をダウンロードして開く
-- **ウェブ版**：https://gangidenset.github.io/koyaku-counter/ （リポジトリの Settings → Pages → Source を「GitHub Actions」にすると公開される）
+- **ウェブ版**：https://gangidenset.github.io/koyaku-counter/ （リポジトリを Public にして、Settings → Pages → Source を「GitHub Actions」にすると公開される。Private の間は公開しない）
 
 ## 開発
 

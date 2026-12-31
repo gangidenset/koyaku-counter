@@ -37,6 +37,8 @@ jobs:
 
   deploy:
     needs: test
+    # 無料プランでは非公開リポジトリの Pages を使えないので、公開リポジトリのときだけ動かす
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
