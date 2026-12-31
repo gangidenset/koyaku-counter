@@ -11,10 +11,13 @@ const AMOUNTS = ['lossLimit', 'stock', 'exchangeRate', 'replayLimit', 'replayFee
 export const zeroCounts = () => Object.fromEntries(KEYS.map((k) => [k, 0]));
 
 export const initialState = () => ({
+  v: 2, // 保存の形。2 から BIG・REG の内訳を最初から分けて表示する
   games: 0,
+  number: '', // 台番
+  recordId: null, // この台をすでに保存したときの記録の id
   counts: zeroCounts(),
   history: [], // 「1つ戻す」用：[項目, +1 か -1]
-  options: { grape: true, cherry: true, splitBb: false, splitRb: false, vibrate: true },
+  options: { grape: true, cherry: true, splitBb: true, splitRb: true, vibrate: true },
   machineId: 'im-ex', // '' は「その他の機種」（設定推測なし）
   customMachines: [], // 編集・追加した機種スペック
   // 判定の条件。空文字は「決めていない・入れていない」
@@ -25,12 +28,16 @@ const natural = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Numb
 
 /** 保存してあった内容を読み込む。壊れた値は初期値にする */
 export function restore(saved) {
-  const s = initialState();
+  let s = initialState();
   if (!saved || typeof saved !== 'object') return s;
   s.games = natural(saved.games);
+  s.number = cleanNumber(saved.number);
+  if (typeof saved.recordId === 'string') s.recordId = saved.recordId;
   for (const k of KEYS) s.counts[k] = natural(saved.counts?.[k]);
   for (const k of Object.keys(s.options)) if (typeof saved.options?.[k] === 'boolean') s.options[k] = saved.options[k];
   if (Array.isArray(saved.history)) s.history = saved.history.filter((h) => Array.isArray(h) && KEYS.includes(h[0]) && Math.abs(h[1]) === 1);
+  // 以前の版の保存内容は、一度だけ内訳ありに切り替える（それまでの回数は「単独」に入る）
+  if (!(saved.v >= 2)) s = setOption(setOption(s, 'splitBb', true), 'splitRb', true);
   if (Array.isArray(saved.customMachines)) {
     for (const m of saved.customMachines) {
       try {
@@ -113,8 +120,11 @@ export function undo(state) {
   };
 }
 
-/** 次の台へ：G数・回数・今日の収支を消す。機種・条件・設定は残す */
-export const reset = (state) => ({ ...state, games: 0, counts: zeroCounts(), history: [], cond: { ...state.cond, today: '' } });
+/** 次の台へ：G数・台番・回数・今日の収支を消す。機種・条件・設定は残す */
+export const reset = (state) => ({ ...state, games: 0, number: '', recordId: null, counts: zeroCounts(), history: [], cond: { ...state.cond, today: '' } });
+
+const cleanNumber = (v) => String(v ?? '').trim().slice(0, 8);
+export const setNumber = (state, v) => ({ ...state, number: cleanNumber(v) });
 
 export const setGames = (state, v) => ({ ...state, games: natural(v) });
 

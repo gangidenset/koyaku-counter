@@ -22,6 +22,7 @@
     <h1 class="sr-only">小役カウンター</h1>
     <div class="bar">
       <label class="box games"><span>G数</span><input id="games" type="number" inputmode="numeric" min="0" step="1" placeholder="0" autocomplete="off" aria-label="G数"></label>
+      <label class="box games"><span>台番</span><input id="number" type="text" inputmode="numeric" maxlength="8" placeholder="−" autocomplete="off" aria-label="台番"></label>
       <select id="machine" class="box" aria-label="機種"></select>
       <div class="box stats">
         <div><span>合算</span><strong data-testid="combined">−</strong></div>
@@ -36,6 +37,7 @@
       <button type="button" id="undo">1つ戻す</button>
       <button type="button" id="reset">リセット</button>
       <button type="button" id="open-settings">設定</button>
+      <button type="button" id="save" class="save">保存</button>
       <button type="button" id="open-judge" class="judge">判定</button>
     </div>
   </main>
@@ -85,6 +87,7 @@
   <dialog id="settings" aria-labelledby="settings-title">
     <form method="dialog">
       <h2 id="settings-title">設定</h2>
+      <button type="button" id="open-records">📋 保存した記録を見る</button>
       <label class="switch"><input type="checkbox" name="grape"><span>ブドウを数える</span></label>
       <label class="switch"><input type="checkbox" name="cherry"><span>チェリーを数える</span></label>
       <label class="switch"><input type="checkbox" name="splitBb"><span>BIG を単独・チェリー重複に分ける</span></label>
@@ -93,6 +96,26 @@
       <label class="switch"><input type="checkbox" name="vibrate"><span>タップしたときに振動する</span></label>
       <button class="primary" value="close">閉じる</button>
     </form>
+  </dialog>
+
+  <dialog id="saved" aria-labelledby="saved-title">
+    <form method="dialog">
+      <h2 id="saved-title"></h2>
+      <div id="saved-record"></div>
+      <button class="primary" value="next">次の台へ（リセット）</button>
+      <div class="row gap">
+        <button value="continue">続けて数える</button>
+        <button value="records">記録を見る</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="records" class="full" aria-labelledby="records-title">
+    <header>
+      <h2 id="records-title">保存した記録</h2>
+      <form method="dialog"><button class="primary">数える画面に戻る</button></form>
+    </header>
+    <div id="record-list"></div>
   </dialog>
 
   <dialog id="confirm" aria-labelledby="confirm-title">

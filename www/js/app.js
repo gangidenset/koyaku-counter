@@ -1,11 +1,13 @@
 // 画面の表示とボタン操作。数える処理は counter.js、判定は judge.js。
 import {
-  count, currentMachine, items, judgeNow, machines, prob, reset, restore, setCondition, setGames, setOption, totals, undo,
+  count, currentMachine, items, judgeNow, machines, prob, reset, restore, setCondition, setGames, setNumber, setOption, totals, undo,
 } from './counter.js';
 import { PRIORS } from './judge.js';
 import { SPEC_FIELDS, normalizeSpec } from './machines.js';
+import { canSave, restoreRecords, saveRecord, sorted, timeOf } from './records.js';
 
 const KEY = 'koyaku-counter';
+const RECORDS_KEY = 'koyaku-counter:records';
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const num = (n) => Math.round(n).toLocaleString('ja-JP');
@@ -77,8 +79,8 @@ function refresh() {
   for (const k of ['combined', 'big', 'reg']) $(`[data-testid="${k}"]`).textContent = prob(state.games, t[k]);
   $('#undo').disabled = !state.history.length;
 
-  const d = new Date();
-  const r = judgeNow(state, `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+  $('#save').disabled = !canSave(state);
+  const r = judgeNow(state, timeOf(new Date()));
   $('[data-testid="high"]').textContent = r?.posterior ? `${Math.round(r.high * 100)}%` : '−';
   const v = r && VERDICTS[r.verdict];
   $('#open-judge').textContent = v ? `${v.icon} ${v.label}` : '判定';
@@ -158,14 +160,103 @@ $('#games').value = state.games || '';
 $('#games').addEventListener('input', (e) => update(setGames(state, e.target.value)));
 $('#games').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 
+$('#number').value = state.number;
+$('#number').addEventListener('input', (e) => update(setNumber(state, e.target.value)));
+$('#number').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+
 $('#minus').addEventListener('click', () => { minus = !minus; build(); });
 $('#undo').addEventListener('click', () => { vibrate(8); update(undo(state)); });
 $('#reset').addEventListener('click', async () => {
-  if (!await ask('リセットしますか？', 'G数・すべての回数・今日の収支を消します。', 'リセットする')) return;
+  if (!await ask('リセットしますか？', 'G数・台番・すべての回数・今日の収支を消します。保存した記録は残ります。', 'リセットする')) return;
+  nextMachine();
+});
+
+function nextMachine() {
   minus = false;
   $('#games').value = '';
+  $('#number').value = '';
   update(reset(state));
   build();
+}
+
+// ---- 保存・記録 ----
+
+let records = loadRecords();
+
+function loadRecords() {
+  try {
+    return restoreRecords(JSON.parse(localStorage.getItem(RECORDS_KEY)));
+  } catch {
+    return [];
+  }
+}
+
+/** 端末に書けたときだけ true（容量不足やプライベートブラウズでは書けないことがある） */
+function storeRecords(next) {
+  try {
+    localStorage.setItem(RECORDS_KEY, JSON.stringify(next));
+  } catch {
+    return false;
+  }
+  records = next;
+  return true;
+}
+
+function recordHtml(r) {
+  const t = totals(r);
+  const [y, m, d] = r.date.split('-').map(Number);
+  const day = '日月火水木金土'[new Date(y, m - 1, d).getDay()];
+  // 単独・チェリー重複に分けて数えていたら、その内訳も出す
+  const split = [['BIG', 'bb'], ['REG', 'rb']].filter(([, k]) => r.counts[`${k}Solo`] + r.counts[`${k}Cherry`] > 0)
+    .map(([label, k]) => `${label} 単独${r.counts[`${k}Solo`]}／チェリー${r.counts[`${k}Cherry`]}`);
+  const cell = (label, n) => `<div><span>${label}</span><strong>${n}</strong><small>${prob(r.games, n)}</small></div>`;
+  return `
+    <div class="rec-head"><strong>${y}/${m}/${d}（${day}） ${r.time}</strong><strong>${r.number ? `${esc(r.number)}番台` : '台番なし'}</strong></div>
+    <p>${esc(r.machine || 'その他の機種')}・${num(r.games)}G${r.high == null ? '' : `・設定4以上 ${Number(r.high)}%`}</p>
+    <div class="rec-counts">
+      ${cell('BIG', t.big)}${cell('REG', t.reg)}${cell('合算', t.combined)}
+      ${r.grape ? cell('ブドウ', r.counts.grape) : ''}${r.cherry ? cell('チェリー', r.counts.cherry) : ''}
+    </div>
+    ${split.length ? `<p class="hint">${split.join('・')}</p>` : ''}`;
+}
+
+$('#save').addEventListener('click', () => {
+  const now = new Date();
+  const res = saveRecord(records, state, now, judgeNow(state, timeOf(now))?.high);
+  const ok = storeRecords(res.records);
+  if (ok) update({ ...state, recordId: res.record.id });
+  const d = $('#saved');
+  $('#saved-title').textContent = !ok ? '⚠️ 保存できませんでした' : res.updated ? '✅ この台の記録を更新しました' : '✅ 保存しました';
+  $('#saved-record').innerHTML = ok ? recordHtml(res.record)
+    : '<p>端末に書き込めませんでした。空き容量を確認するか、プライベートブラウズを解除してください。</p>';
+  d.querySelector('[value="next"]').hidden = !ok;
+  d.returnValue = '';
+  d.showModal();
+});
+$('#saved').addEventListener('close', (e) => {
+  if (e.target.returnValue === 'next') nextMachine();
+  if (e.target.returnValue === 'records') openRecords();
+});
+
+function openRecords() {
+  renderRecords();
+  $('#records').showModal();
+  $('#records').scrollTop = 0;
+}
+function renderRecords() {
+  $('#record-list').innerHTML = sorted(records).map((r) => `
+    <section class="card" data-testid="record">${recordHtml(r)}
+      <button type="button" class="delete" data-id="${esc(r.id)}">削除</button></section>`).join('')
+    || '<p class="card">まだ記録がありません。数える画面の「保存」を押すと、日付と一緒にここに残ります。</p>';
+}
+$('#open-records').addEventListener('click', () => { $('#settings').close(); openRecords(); });
+$('#record-list').addEventListener('click', async (e) => {
+  const id = e.target.closest('.delete')?.dataset.id;
+  if (!id) return;
+  const r = records.find((x) => x.id === id);
+  if (!await ask('この記録を削除しますか？', `${r.date.replaceAll('-', '/')} ${r.time}${r.number ? ` ${r.number}番台` : ''}。元に戻せません。`, '削除する')) return;
+  storeRecords(records.filter((x) => x.id !== id));
+  renderRecords();
 });
 
 // ---- 設定 ----

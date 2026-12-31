@@ -3,13 +3,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { currentMachine, initialState, judgeNow, reset, restore, setCondition, setGames, setOption } from '../www/js/counter.js';
 
+// BIG・REG を内訳に分けない状態
+const merged = () => setOption(setOption(initialState(), 'splitBb', false), 'splitRb', false);
+
 const played = (extra = {}) => {
-  const s = setGames(initialState(), 3000);
+  const s = setGames(merged(), 3000);
   return { ...s, counts: { ...s.counts, bb: 16, rb: 18, ...extra } };
 };
 
 test('G数が入るまでは判定しない。入ると設定推測と続行・ヤメが出る', () => {
-  assert.equal(judgeNow(initialState(), '15:00'), null);
+  assert.equal(judgeNow(merged(), '15:00'), null);
   const r = judgeNow(played(), '15:00');
   assert.equal(r.verdict, 'go');
   assert.equal(r.posterior.length, 6);
@@ -28,7 +31,7 @@ test('条件：負けの上限・貯メダル・再プレイ・交換枚数が�
 });
 
 test('おかしな条件は受け付けない', () => {
-  const s = initialState();
+  const s = merged();
   assert.equal(setCondition(s, 'exchangeRate', '0').cond.exchangeRate, 50);
   assert.equal(setCondition(s, 'closingTime', '').cond.closingTime, '22:45');
   assert.equal(setCondition(s, 'prior', 'toString').cond.prior, 'normal');
